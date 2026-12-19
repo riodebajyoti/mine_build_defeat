@@ -174,86 +174,20 @@
         <div class="agent-header">
             <div class="agent-avatar">💚</div>
             <div class="agent-title">AGENT CONSOLE</div>
-            <div class="agent-status" id="agent-status-indicator" title="Disconnected from ChatGPT"></div>
-            <button class="agent-settings-btn" id="agent-settings-btn">⚙️</button>
+            <div class="agent-status connected" id="agent-status-indicator" title="Free game guide"></div>
+            <button class="agent-settings-btn" id="agent-guide-btn" type="button" aria-label="Guide examples">?</button>
             <button class="agent-close" id="close-agent-btn">✕</button>
         </div>
         <div class="agent-history" id="agent-history">
-            <div class="agent-msg"><span class="agent-name">Agent:</span> Systems online. Type 'help' for commands.</div>
+            <div class="agent-msg"><span class="agent-name">Agent:</span> No account needed. Ask a game question or type 'help' for commands.</div>
         </div>
         <div class="agent-input-area">
             <span class="agent-prompt">&gt;</span>
-            <input type="text" id="agent-input" class="agent-input-field" placeholder="Enter command or talk to AI..." autocomplete="off">
-        </div>
-        <div id="agent-settings-panel" class="agent-settings-panel" style="display: none;">
-            <h4>ChatGPT Settings</h4>
-            <div class="setting-row" id="chatgpt-auth-row">
-                <label>Account:</label>
-                <div id="chatgpt-auth-container">
-                    <button id="chatgpt-signin-btn" class="chatgpt-signin-btn" style="display:none;">Signed in</button>
-                    <div id="chatgpt-user-info" style="display: flex; align-items: center; gap: 8px;">
-                        <span id="chatgpt-user-email" style="font-size: 11px; color: var(--accent);">Mine Build Defeat account</span>
-                        <button id="chatgpt-signout-btn" class="chatgpt-signout-btn">Account Menu</button>
-                    </div>
-                </div>
-            </div>
-            <div class="setting-row">
-                <label>Model:</label>
-                <select id="openai-model">
-                    <option value="gpt-5.5">gpt-5.5 (Newest)</option>
-                    <option value="gpt-5">gpt-5</option>
-                    <option value="gpt-4.5-turbo">gpt-4.5-turbo</option>
-                    <option value="gpt-4o">gpt-4o</option>
-                </select>
-            </div>
-            <div class="setting-row">
-                <label>Temp:</label>
-                <input type="number" id="openai-temp" min="0" max="2" step="0.1" value="0.7">
-            </div>
-            <button id="openai-save-btn">Save Settings</button>
+            <input type="text" id="agent-input" class="agent-input-field" placeholder="Ask a game question or type a command..." autocomplete="off">
         </div>
     </div>
 
-    <!-- ChatGPT Login Modal -->
-    <div id="chatgpt-login-modal" class="chatgpt-login-overlay" style="display: none;">
-        <div class="chatgpt-login-card">
-            <button class="chatgpt-login-close" id="close-login-btn">✕</button>
-            <div class="chatgpt-logo-container">
-                <div class="chatgpt-logo-symbol">💚</div>
-                <h2>Welcome back</h2>
-            </div>
-
-            <div id="chatgpt-login-form-container">
-                <div class="chatgpt-input-group">
-                    <input type="email" id="chatgpt-email" required placeholder="Email address">
-                </div>
-                <div class="chatgpt-input-group">
-                    <input type="password" id="chatgpt-password" required placeholder="Password">
-                </div>
-                <button id="chatgpt-login-continue-btn" class="chatgpt-login-submit">Continue</button>
-
-                <div class="chatgpt-divider"><span>OR</span></div>
-
-                <button class="chatgpt-oauth-btn google-btn">
-                    <span class="oauth-icon">🌐</span> Continue with Google
-                </button>
-                <button class="chatgpt-oauth-btn microsoft-btn">
-                    <span class="oauth-icon">❖</span> Continue with Microsoft Account
-                </button>
-                <button class="chatgpt-oauth-btn apple-btn">
-                    <span class="oauth-icon">🍎</span> Continue with Apple
-                </button>
-            </div>
-
-            <!-- Simulated Auth Progress Spinner -->
-            <div id="chatgpt-auth-loading" class="chatgpt-loading-container" style="display: none;">
-                <div class="chatgpt-spinner"></div>
-                <p id="chatgpt-loading-text">Connecting to ChatGPT...</p>
-            </div>
-        </div>
-    </div>
-
-    <script type="module" src="src/main_tablet.js?v=adventure-2"></script>
+    <script type="module" src="src/main_tablet.js?v=offline-guide-1"></script>
     <script type="module" src="src/touch_controls_tablet.js?v=1"></script>
 </body>
 

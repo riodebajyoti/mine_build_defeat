@@ -5,7 +5,7 @@ A Minecraft-inspired survival and building game built with **Three.js**.
 ## Features
 - **Mining & Building**: Voxel-based world interaction.
 - **Boss Fight**: Encounter the deadly **ios-2** robot.
-- **AI Helper**: A robotic companion to guide you.
+- **Free Game Guide**: Ask the robot about crafting, building, and quests.
 - **Crafting System**: Gather resources to build structures.
 
 ## How to Play
@@ -21,32 +21,16 @@ A Minecraft-inspired survival and building game built with **Three.js**.
 
 ## Setup & Installation
 
-This project uses **Vite** for local development and to securely manage environment variables.
+Run `npm install` and `npm run dev` to play locally.
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Set up environment variables (optional for default ChatGPT integration):
-   - Copy `.env.example` to `.env`.
-   - Add your OpenAI API Key: `VITE_OPENAI_API_KEY=sk-yourkey`
-3. Run the development server:
-   ```bash
-   npm run dev
-   ```
+## Free Agent Guide
 
-## ChatGPT Agent Integration
-The in-game floating robot companion is powered by ChatGPT.
-- Open the Agent Console by pressing `/` or `T`.
-- Click the **⚙️ Settings** icon to enter your OpenAI API key and choose your preferred model (e.g., `gpt-4o`).
-- You can now talk naturally with the AI while continuing to use built-in commands like `give Diamond 10`.
+Press **T** or **/** to open the Agent Console, or tap **Agent** on a touchscreen. The guide runs in the game without an account or an API key.
 
-## Deployment
-For production deployment, build the project with:
-```bash
-npm run build
-```
-Then serve the `dist/` directory. **Note**: If you want the ChatGPT integration to work for public users without them entering their own API keys, you will need to proxy the API requests through a secure backend so your `.env` key is not exposed to the client browser.
+- Ask “How do I build a castle?” for the command, or type `build castle` to actually build it.
+- Type `recipes` for ingredients and `craft steel` or `craft Stone Pickaxe` to craft with supplies you already have.
+- Ask “Where is the Explorer's Camp?” to find the start of the Lost Beacon quest.
+- Existing commands such as `give Diamond 10` and `build tv` still work.
 
 ### Guest TV with in-game YouTube
 

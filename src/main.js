@@ -8,7 +8,7 @@ import { VoxelWorld } from './world.js';
 import { Boss } from './boss.js';
 import { Monster } from './monster.js';
 import { Animal } from './animal.js';
-import { openAIService } from './services/openai.js';
+import { guideAnswer, guideQuestion, listRecipes, craftWithGuide } from './services/openai.js?v=offline-guide-1';
 import { WeatherSystem } from './weather.js';
 import { getItemIcon } from './item_icons.js';
 import { getItemCanvas } from './item_icons.js';
@@ -873,121 +873,12 @@ const closeAgentBtn = document.getElementById('close-agent-btn');
 const agentInput = document.getElementById('agent-input');
 const agentHistory = document.getElementById('agent-history');
 
-// Settings & ChatGPT Auth UI
-const agentSettingsBtn = document.getElementById('agent-settings-btn');
-const agentSettingsPanel = document.getElementById('agent-settings-panel');
-const openaiModelSelect = document.getElementById('openai-model');
-const openaiTempInput = document.getElementById('openai-temp');
-const openaiSaveBtn = document.getElementById('openai-save-btn');
-const agentStatusIndicator = document.getElementById('agent-status-indicator');
-
-// ChatGPT Auth buttons
-const chatgptSigninBtn = document.getElementById('chatgpt-signin-btn');
-const chatgptSignoutBtn = document.getElementById('chatgpt-signout-btn');
-const chatgptUserInfo = document.getElementById('chatgpt-user-info');
-const chatgptUserEmail = document.getElementById('chatgpt-user-email');
-
-// ChatGPT Login Modal Elements
-const chatgptLoginModal = document.getElementById('chatgpt-login-modal');
-const closeLoginBtn = document.getElementById('close-login-btn');
-const chatgptEmailInput = document.getElementById('chatgpt-email');
-const chatgptPasswordInput = document.getElementById('chatgpt-password');
-const chatgptContinueBtn = document.getElementById('chatgpt-login-continue-btn');
-const chatgptLoginFormContainer = document.getElementById('chatgpt-login-form-container');
-const chatgptAuthLoading = document.getElementById('chatgpt-auth-loading');
-const chatgptLoadingText = document.getElementById('chatgpt-loading-text');
-const chatgptOauthBtns = document.querySelectorAll('.chatgpt-oauth-btn');
-
+// The guide runs entirely in the game. Questions suggest commands; they never run one.
 var isAgentConsoleOpen = false;
-var isSettingsOpen = false;
-
-function updateAuthUI() {
-    if (openAIService.isConnected()) {
-        agentStatusIndicator.classList.add('connected');
-        agentStatusIndicator.title = "Connected to ChatGPT";
-        chatgptSigninBtn.style.display = 'none';
-        chatgptUserInfo.style.display = 'flex';
-        chatgptUserEmail.textContent = openAIService.userEmail || "captain@openai.com";
-    } else {
-        agentStatusIndicator.classList.remove('connected');
-        agentStatusIndicator.title = "Disconnected from ChatGPT";
-        chatgptSigninBtn.style.display = 'block';
-        chatgptUserInfo.style.display = 'none';
-    }
-}
-
-// Initial UI sync
-updateAuthUI();
-
-agentSettingsBtn.addEventListener('click', () => {
-    isSettingsOpen = !isSettingsOpen;
-    agentSettingsPanel.style.display = isSettingsOpen ? 'block' : 'none';
-});
-
-// Save non-credentials settings
-openaiSaveBtn.addEventListener('click', () => {
-    const model = openaiModelSelect.value;
-    const temp = parseFloat(openaiTempInput.value);
-    
-    openAIService.init(null, model, temp);
-    isSettingsOpen = false;
-    agentSettingsPanel.style.display = 'none';
-    appendAgentMessage("Settings saved successfully.", false);
-});
-
-// Sign-in flow triggers
-chatgptSigninBtn.addEventListener('click', () => {
-    chatgptLoginModal.style.display = 'flex';
-    chatgptLoginFormContainer.style.display = 'block';
-    chatgptAuthLoading.style.display = 'none';
-});
-
-closeLoginBtn.addEventListener('click', () => {
-    chatgptLoginModal.style.display = 'none';
-});
-
-chatgptSignoutBtn.addEventListener('click', () => {
-    openAIService.setLoggedOut();
-    updateAuthUI();
-    appendAgentMessage("Signed out of ChatGPT. Using offline mode.", false);
-});
-
-// Simulate ChatGPT authentication
-function triggerMockAuth(email) {
-    chatgptLoginFormContainer.style.display = 'none';
-    chatgptAuthLoading.style.display = 'block';
-    
-    chatgptLoadingText.textContent = "Connecting to ChatGPT auth...";
-    
-    setTimeout(() => {
-        chatgptLoadingText.textContent = "Verifying secure session...";
-    }, 500);
-
-    setTimeout(() => {
-        chatgptLoadingText.textContent = "Authentication successful!";
-    }, 1000);
-
-    setTimeout(() => {
-        openAIService.setLoggedIn(email);
-        updateAuthUI();
-        chatgptLoginModal.style.display = 'none';
-        appendAgentMessage("Logged in to ChatGPT successfully. Companion core synchronized!", false);
-    }, 1500);
-}
-
-chatgptContinueBtn.addEventListener('click', () => {
-    const email = chatgptEmailInput.value.trim() || "explorer@openai.com";
-    triggerMockAuth(email);
-});
-
-chatgptOauthBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-        let provider = "Google";
-        if (btn.classList.contains('microsoft-btn')) provider = "Microsoft";
-        if (btn.classList.contains('apple-btn')) provider = "Apple";
-        
-        triggerMockAuth(`user_via_${provider.toLowerCase()}@openai.com`);
-    });
+const guideButton = document.getElementById('agent-guide-btn');
+if (guideButton) guideButton.addEventListener('click', () => {
+    appendAgentMessage('Ask “How do I build a castle?” or “Where is the Explorer’s Camp?” Type recipes for crafting recipes or help for the commands.');
+    agentInput.focus();
 });
 
 function toggleAgentConsole() {
@@ -1024,25 +915,6 @@ function appendAgentMessage(text, isPlayer = false) {
     agentHistory.scrollTop = agentHistory.scrollHeight; // Auto-scroll
 }
 
-function createAgentStreamMessage(isPlayer = false) {
-    const msgDiv = document.createElement('div');
-    msgDiv.className = isPlayer ? 'agent-msg player-msg' : 'agent-msg';
-    
-    const nameSpan = document.createElement('span');
-    nameSpan.className = isPlayer ? 'player-name' : 'agent-name';
-    nameSpan.textContent = isPlayer ? 'You:' : 'Agent:';
-    
-    const textNode = document.createTextNode(' ');
-    
-    msgDiv.appendChild(nameSpan);
-    msgDiv.appendChild(textNode);
-    
-    agentHistory.appendChild(msgDiv);
-    agentHistory.scrollTop = agentHistory.scrollHeight;
-    
-    return textNode;
-}
-
 async function parseAgentCommand(cmdString) {
     let cleanCmd = cmdString.trim();
     if (cleanCmd.startsWith('/')) {
@@ -1055,9 +927,20 @@ async function parseAgentCommand(cmdString) {
     
     appendAgentMessage(cmdString, true);
     
+    if (guideQuestion(cmdString) && !/^what['’]?s the time[?.!]*$/i.test(cleanCmd)) {
+        appendAgentMessage(guideAnswer(cmdString, state.recipes));
+        return;
+    }
+
     switch (command) {
         case 'help':
-            appendAgentMessage("Available commands: 'give <item> [amount]', 'mode <creative|survival>', 'heal', 'start fly', 'end fly', 'weather <clear|rain|storm>', 'build house', 'build castle', 'build village', 'build tv', 'tv <on|off|home|open|status|stop>, tv youtube <video URL or ID>', 'help'.");
+            appendAgentMessage("Available commands: 'give <item> [amount]', 'mode <creative|survival>', 'heal', 'start fly', 'end fly', 'weather <clear|rain|storm>', 'build house', 'build castle', 'build village', 'build tv', 'tv <on|off|home|open|status|stop>, tv youtube <video URL or ID>', 'help', 'recipes', 'craft <item>'.");
+            break;
+        case 'recipes':
+            appendAgentMessage(listRecipes(state.recipes));
+            break;
+        case 'craft':
+            appendAgentMessage(craftWithGuide(state, args.slice(1).join(' ')));
             break;
         case 'tv':
             controlTV(args, camera, placedFurniture, appendAgentMessage);
@@ -1336,15 +1219,7 @@ async function parseAgentCommand(cmdString) {
             }
             break;
         default:
-            if (openAIService.isConnected()) {
-                const textNode = createAgentStreamMessage(false);
-                for await (const chunk of openAIService.streamMessage(cmdString)) {
-                    textNode.nodeValue += chunk;
-                    agentHistory.scrollTop = agentHistory.scrollHeight;
-                }
-            } else {
-                appendAgentMessage(`Command not recognized: '${command}'. Type 'help' for commands, or configure ChatGPT Settings to chat.`);
-            }
+            appendAgentMessage(guideAnswer(cmdString, state.recipes));
             break;
     }
 }
@@ -1618,8 +1493,6 @@ const onKeyDown = (event) => {
             accessoryGetBtn.click();
         } else if (document.activeElement === agentInput && event.code === 'Escape') {
             toggleAgentConsole();
-        } else if ((document.activeElement === chatgptEmailInput || document.activeElement === chatgptPasswordInput) && event.code === 'Escape') {
-            chatgptLoginModal.style.display = 'none';
         }
         return;
     }
